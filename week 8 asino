@@ -1,0 +1,102 @@
+-- ==============================================
+-- DATABASE MANAGEMENT SYSTEM ASSIGNMENT
+-- QUESTION 1: Library Management System
+-- ==============================================
+
+-- Step 1: Create the database
+DROP DATABASE IF EXISTS LibraryDB;
+CREATE DATABASE LibraryDB;
+USE LibraryDB;
+
+-- ==============================================
+-- Step 2: Create Tables
+-- ==============================================
+
+-- Table: Members (library users)
+CREATE TABLE Members (
+    MemberID INT AUTO_INCREMENT PRIMARY KEY,
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50) NOT NULL,
+    Email VARCHAR(100) UNIQUE NOT NULL,
+    Phone VARCHAR(20),
+    MembershipDate DATE NOT NULL
+);
+
+-- Table: Authors (book writers)
+CREATE TABLE Authors (
+    AuthorID INT AUTO_INCREMENT PRIMARY KEY,
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50) NOT NULL,
+    UNIQUE(FirstName, LastName)
+);
+
+-- Table: Books (library collection)
+CREATE TABLE Books (
+    BookID INT AUTO_INCREMENT PRIMARY KEY,
+    Title VARCHAR(150) NOT NULL,
+    ISBN VARCHAR(20) UNIQUE NOT NULL,
+    PublishedYear YEAR,
+    CopiesAvailable INT DEFAULT 1 CHECK (CopiesAvailable >= 0)
+);
+
+-- Junction Table: BookAuthors (Many-to-Many between Books and Authors)
+CREATE TABLE BookAuthors (
+    BookID INT,
+    AuthorID INT,
+    PRIMARY KEY (BookID, AuthorID),
+    FOREIGN KEY (BookID) REFERENCES Books(BookID) ON DELETE CASCADE,
+    FOREIGN KEY (AuthorID) REFERENCES Authors(AuthorID) ON DELETE CASCADE
+);
+
+-- Table: Loans (borrowing records)
+CREATE TABLE Loans (
+    LoanID INT AUTO_INCREMENT PRIMARY KEY,
+    MemberID INT NOT NULL,
+    BookID INT NOT NULL,
+    LoanDate DATE NOT NULL,
+    ReturnDate DATE,
+    DueDate DATE NOT NULL,
+    FOREIGN KEY (MemberID) REFERENCES Members(MemberID) ON DELETE CASCADE,
+    FOREIGN KEY (BookID) REFERENCES Books(BookID) ON DELETE CASCADE
+);
+
+-- ==============================================
+-- Step 3: Sample Data Insertion
+-- ==============================================
+
+-- Insert Members
+INSERT INTO Members (FirstName, LastName, Email, Phone, MembershipDate)
+VALUES
+('Alice', 'Johnson', 'alice.johnson@example.com', '0712345678', '2024-01-15'),
+('Bob', 'Smith', 'bob.smith@example.com', '0723456789', '2024-02-20');
+
+-- Insert Authors
+INSERT INTO Authors (FirstName, LastName)
+VALUES
+('George', 'Orwell'),
+('J.K.', 'Rowling'),
+('Chinua', 'Achebe');
+
+-- Insert Books
+INSERT INTO Books (Title, ISBN, PublishedYear, CopiesAvailable)
+VALUES
+('1984', '9780451524935', 1949, 5),
+('Harry Potter and the Sorcerer''s Stone', '9780590353427', 1997, 3),
+('Things Fall Apart', '9780435905255', 1958, 2);
+
+-- Map Books to Authors
+INSERT INTO BookAuthors (BookID, AuthorID)
+VALUES
+(1, 1), -- 1984 by George Orwell
+(2, 2), -- Harry Potter by J.K. Rowling
+(3, 3); -- Things Fall Apart by Chinua Achebe
+
+-- Insert Loan Records
+INSERT INTO Loans (MemberID, BookID, LoanDate, DueDate, ReturnDate)
+VALUES
+(1, 1, '2025-09-01', '2025-09-15', NULL),
+(2, 2, '2025-09-05', '2025-09-20', NULL);
+
+-- ==============================================
+-- END OF FILE
+-- ==============================================
